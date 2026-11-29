@@ -1,0 +1,468 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <ctype.h>
+
+void ticTacToe();
+void hangman();
+void numberQuest();
+void memoryMatch();
+
+void displayMenu()
+{
+    printf("\n");
+    printf("====================================\n");
+    printf("          ARCADE ARENA\n");
+    printf("       YOUR GAMING COMPLEX\n");
+    printf("====================================\n");
+    printf("1. Tic-Tac-Toe\n");
+    printf("2. Hangman\n");
+    printf("3. Number Quest\n");
+    printf("4. Memory Match\n");
+    printf("5. Exit Arcade\n");
+    printf("====================================\n");
+    printf("Enter your choice: ");
+}
+
+void ticTacToe()
+{
+    char board[3][3] = {
+        {'1','2','3'},
+        {'4','5','6'},
+        {'7','8','9'}
+    };
+
+    int choice, row, col;
+    int player = 1;
+    int moves = 0;
+    int win = 0;
+
+    char mark;
+
+    printf("\n--- TIC-TAC-TOE ---\n");
+    printf("Player 1: X\n");
+    printf("Player 2: O\n");
+
+    while (moves < 9 && win == 0)
+    {
+        printf("\n");
+
+        for (int i = 0; i < 3; i++)
+        {
+            printf(" %c | %c | %c\n",
+                   board[i][0], board[i][1], board[i][2]);
+
+            if (i < 2)
+                printf("---|---|---\n");
+        }
+
+        mark = (player == 1) ? 'X' : 'O';
+
+        printf("\nPlayer %d (%c), enter position: ", player, mark);
+
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("Invalid input!\n");
+            while (getchar() != '\n');
+            continue;
+        }
+
+        if (choice < 1 || choice > 9)
+        {
+            printf("Choose a position between 1 and 9.\n");
+            continue;
+        }
+
+        row = (choice - 1) / 3;
+        col = (choice - 1) % 3;
+
+        if (board[row][col] == 'X' || board[row][col] == 'O')
+        {
+            printf("Position already occupied!\n");
+            continue;
+        }
+
+        board[row][col] = mark;
+        moves++;
+
+        for (int i = 0; i < 3; i++)
+        {
+            if (board[i][0] == mark &&
+                board[i][1] == mark &&
+                board[i][2] == mark)
+                win = 1;
+
+            if (board[0][i] == mark &&
+                board[1][i] == mark &&
+                board[2][i] == mark)
+                win = 1;
+        }
+
+        if (board[0][0] == mark &&
+            board[1][1] == mark &&
+            board[2][2] == mark)
+            win = 1;
+
+        if (board[0][2] == mark &&
+            board[1][1] == mark &&
+            board[2][0] == mark)
+            win = 1;
+
+        if (win == 0)
+            player = (player == 1) ? 2 : 1;
+    }
+
+    printf("\n");
+
+    for (int i = 0; i < 3; i++)
+    {
+        printf(" %c | %c | %c\n",
+               board[i][0], board[i][1], board[i][2]);
+
+        if (i < 2)
+            printf("---|---|---\n");
+    }
+
+    if (win == 1)
+        printf("\nPlayer %d wins!\n", player);
+    else
+        printf("\nThe game is a draw!\n");
+}
+
+void hangman()
+{
+    char words[5][20] = {
+        "computer", "program", "science", "keyboard", "college"
+    };
+
+    char word[20];
+    char guessed[20];
+    char guess;
+
+    int length, wrong = 0, found, completed = 0;
+    int maxWrong = 6;
+
+    strcpy(word, words[rand() % 5]);
+    length = strlen(word);
+
+    for (int i = 0; i < length; i++)
+        guessed[i] = '_';
+
+    guessed[length] = '\0';
+
+    printf("\n--- HANGMAN ---\n");
+    printf("Guess the hidden word!\n");
+    printf("You have %d incorrect attempts.\n", maxWrong);
+
+    while (wrong < maxWrong && completed == 0)
+    {
+        printf("\nWord: ");
+
+        for (int i = 0; i < length; i++)
+            printf("%c ", guessed[i]);
+
+        printf("\nIncorrect attempts: %d/%d\n", wrong, maxWrong);
+        printf("Enter a letter: ");
+
+        scanf(" %c", &guess);
+        guess = tolower((unsigned char)guess);
+
+        if (!isalpha((unsigned char)guess))
+        {
+            printf("Please enter an alphabet!\n");
+            continue;
+        }
+
+        found = 0;
+
+        for (int i = 0; i < length; i++)
+        {
+            if (word[i] == guess)
+            {
+                if (guessed[i] == '_')
+                {
+                    guessed[i] = guess;
+                    found = 1;
+                }
+                else
+                {
+                    found = 2;
+                }
+            }
+        }
+
+        if (found == 0)
+        {
+            wrong++;
+            printf("Wrong guess!\n");
+        }
+        else if (found == 2)
+        {
+            printf("You already guessed that letter!\n");
+        }
+        else
+        {
+            printf("Correct guess!\n");
+        }
+
+        if (strcmp(word, guessed) == 0)
+            completed = 1;
+    }
+
+    if (completed == 1)
+        printf("\nCongratulations! You guessed the word: %s\n", word);
+    else
+        printf("\nGame over! The word was: %s\n", word);
+}
+
+void numberQuest()
+{
+    int level, number, guess;
+    int attempts, count = 0;
+    int won = 0;
+
+    printf("\n--- NUMBER QUEST ---\n");
+    printf("1. Easy   (1-20, 5 attempts)\n");
+    printf("2. Medium (1-50, 7 attempts)\n");
+    printf("3. Hard   (1-100, 10 attempts)\n");
+
+    printf("Choose difficulty: ");
+
+    if (scanf("%d", &level) != 1)
+    {
+        printf("Invalid input!\n");
+        while (getchar() != '\n');
+        return;
+    }
+
+    switch (level)
+    {
+        case 1:
+            number = rand() % 20 + 1;
+            attempts = 5;
+            break;
+
+        case 2:
+            number = rand() % 50 + 1;
+            attempts = 7;
+            break;
+
+        case 3:
+            number = rand() % 100 + 1;
+            attempts = 10;
+            break;
+
+        default:
+            printf("Invalid difficulty level!\n");
+            return;
+    }
+
+    printf("\nGuess the secret number!\n");
+
+    while (count < attempts && won == 0)
+    {
+        printf("\nAttempts remaining: %d\n", attempts - count);
+        printf("Enter your guess: ");
+
+        if (scanf("%d", &guess) != 1)
+        {
+            printf("Please enter a number!\n");
+            while (getchar() != '\n');
+            continue;
+        }
+
+        count++;
+
+        if (guess == number)
+        {
+            printf("Correct! You won!\n");
+            won = 1;
+        }
+        else if (guess < number)
+        {
+            printf("Too low! Try higher.\n");
+        }
+        else
+        {
+            printf("Too high! Try lower.\n");
+        }
+    }
+
+    if (won == 0)
+        printf("\nGame over! The secret number was %d.\n", number);
+
+    printf("Total guesses: %d\n", count);
+}
+
+void memoryMatch()
+{
+    int numbers[4][4] = {
+        {1, 1, 2, 2},
+        {3, 3, 4, 4},
+        {5, 5, 6, 6},
+        {7, 7, 8, 8}
+    };
+
+    int shown[4][4] = {0};
+    int r1, c1, r2, c2;
+    int moves = 0, pairs = 0;
+    int temp;
+
+    for (int i = 0; i < 16; i++)
+    {
+        int j = rand() % 16;
+
+        temp = numbers[i / 4][i % 4];
+        numbers[i / 4][i % 4] = numbers[j / 4][j % 4];
+        numbers[j / 4][j % 4] = temp;
+    }
+
+    printf("\n--- MEMORY MATCH ---\n");
+    printf("Find all 8 matching pairs!\n");
+    printf("Enter row and column numbers from 1 to 4.\n");
+
+    while (pairs < 8)
+    {
+        printf("\n");
+
+        for (int i = 0; i < 4; i++)
+        {
+            for (int j = 0; j < 4; j++)
+            {
+                if (shown[i][j] == 1)
+                    printf(" %2d ", numbers[i][j]);
+                else
+                    printf("  * ");
+            }
+            printf("\n");
+        }
+
+        printf("\nEnter first position (row column): ");
+
+        if (scanf("%d %d", &r1, &c1) != 2)
+        {
+            printf("Invalid input!\n");
+            while (getchar() != '\n');
+            continue;
+        }
+
+        if (r1 < 1 || r1 > 4 || c1 < 1 || c1 > 4)
+        {
+            printf("Invalid position!\n");
+            continue;
+        }
+
+        r1--;
+        c1--;
+
+        if (shown[r1][c1] == 1)
+        {
+            printf("This position is already matched!\n");
+            continue;
+        }
+
+        printf("Enter second position (row column): ");
+
+        if (scanf("%d %d", &r2, &c2) != 2)
+        {
+            printf("Invalid input!\n");
+            while (getchar() != '\n');
+            continue;
+        }
+
+        if (r2 < 1 || r2 > 4 || c2 < 1 || c2 > 4)
+        {
+            printf("Invalid position!\n");
+            continue;
+        }
+
+        r2--;
+        c2--;
+
+        if ((r1 == r2 && c1 == c2) || shown[r2][c2] == 1)
+        {
+            printf("Choose a different unmatched position!\n");
+            continue;
+        }
+
+        moves++;
+
+        printf("\nFirst number: %d\n", numbers[r1][c1]);
+        printf("Second number: %d\n", numbers[r2][c2]);
+
+        if (numbers[r1][c1] == numbers[r2][c2])
+        {
+            printf("Match found!\n");
+            shown[r1][c1] = 1;
+            shown[r2][c2] = 1;
+            pairs++;
+        }
+        else
+        {
+            printf("Not a match! Try again.\n");
+        }
+    }
+
+    printf("\n");
+
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 4; j++)
+            printf(" %2d ", numbers[i][j]);
+
+        printf("\n");
+    }
+
+    printf("\nCongratulations! All pairs found!\n");
+    printf("Total moves: %d\n", moves);
+}
+
+int main()
+{
+    int choice;
+
+    srand(time(NULL));
+
+    do
+    {
+        displayMenu();
+
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("\nInvalid input! Enter a number.\n");
+            while (getchar() != '\n');
+            continue;
+        }
+
+        switch (choice)
+        {
+            case 1:
+                ticTacToe();
+                break;
+
+            case 2:
+                hangman();
+                break;
+
+            case 3:
+                numberQuest();
+                break;
+
+            case 4:
+                memoryMatch();
+                break;
+
+            case 5:
+                printf("\nThank you for visiting ARCADE ARENA!\n");
+                printf("Come back soon!\n");
+                break;
+
+            default:
+                printf("\nInvalid choice! Select between 1 and 5.\n");
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
