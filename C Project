@@ -16,10 +16,10 @@ void displayMenu()
     printf("          ARCADE ARENA\n");
     printf("       YOUR GAMING COMPLEX\n");
     printf("====================================\n");
-    printf("1. Tic-Tac-Toe\n");
-    printf("2. Hangman\n");
-    printf("3. Number Quest\n");
-    printf("4. Memory Match\n");
+    printf("1. Tic-Tac-Toe - Get three marks in a row.\n");
+    printf("2. Hangman - Guess the hidden word one letter at a time.\n");
+    printf("3. Number Quest - Guess the secret number.\n");
+    printf("4. Memory Match - Find matching pairs.\n");
     printf("5. Exit Arcade\n");
     printf("====================================\n");
     printf("Enter your choice (Enter number): ");
