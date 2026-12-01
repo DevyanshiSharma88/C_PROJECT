@@ -22,7 +22,7 @@ void displayMenu()
     printf("4. Memory Match\n");
     printf("5. Exit Arcade\n");
     printf("====================================\n");
-    printf("Enter your choice: ");
+    printf("Enter your choice (Enter number): ");
 }
 
 void ticTacToe()
